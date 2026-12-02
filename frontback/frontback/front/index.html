@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão de Produtos</title>
+    <link rel="stylesheet" href="./styles/estilo.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Controle de Produtos</h1>
+        <p>Cadastre, consulte, atualize e remova produtos em um só lugar.</p>
+      </header>
+
+      <div class="workspace chart-hidden">
+        <section>
+          <div>
+            <span>Dados do produto</span>
+            <h2>Gerenciar cadastros</h2>
+          </div>
+
+          <div class="mode-tabs" role="group" aria-label="Operações de produto">
+            <button
+              class="mode-button active"
+              type="button"
+              data-mode="criar"
+              onclick="mostrarModo('criar')"
+            >
+              Criar
+            </button>
+            <button
+              class="mode-button"
+              type="button"
+              data-mode="editar"
+              onclick="mostrarModo('editar')"
+            >
+              Editar
+            </button>
+            <button
+              class="mode-button"
+              type="button"
+              data-mode="deletar"
+              onclick="mostrarModo('deletar')"
+            >
+              Deletar
+            </button>
+          </div>
+
+          <div id="modoCriar" class="form-mode">
+            <div class="fields">
+              <label class="field">
+                <span>ID:</span>
+                <input
+                  type="text"
+                  id="id"
+                  placeholder="Ex: 007"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="field">
+                <span>Produto:</span>
+                <input
+                  type="text"
+                  id="produto"
+                  placeholder="Produto"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="field" for="tipoMovimentacao">
+                <span>Tipo de Movimentação:</span>
+                <select id="tipoMovimentacao">
+                  <option value="E">Entrada</option>
+                  <option value="S">Saída</option>
+                </select>
+              </label>
+
+              <label class="field" for="quantidade">
+                <span>Quantidade:</span>
+                <input
+                  type="number"
+                  id="quantidade"
+                  min="1"
+                  step="1"
+                  placeholder="Ex: 10"
+                />
+              </label>
+
+              <label class="field" for="responsavel">
+                <span>Responsável:</span>
+                <input
+                  type="text"
+                  id="responsavel"
+                  placeholder="Nome do responsável"
+                  autocomplete="off"
+                />
+              </label>
+            </div>
+
+            <div class="action">
+              <button class="primary" type="button" onclick="criar()">
+                Criar
+              </button>
+              <label class="id-search-field" for="idBuscar">
+                <span>ID para buscar:</span>
+                <input
+                  type="text"
+                  id="idBuscar"
+                  placeholder="ID do produto"
+                  autocomplete="off"
+                />
+              </label>
+              <button
+                class="secondary"
+                type="button"
+                onclick="buscarPorId()"
+              >
+                Buscar por ID
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                onclick="buscarTodos('all')"
+              >
+                Buscar Todos
+              </button>
+            </div>
+
+            <div class="id-search-result" id="resultadoBuscaId" hidden aria-live="polite">
+              <p id="mensagemBuscaId"></p>
+              <dl>
+                <div><dt>ID</dt><dd id="buscaIdValor"></dd></div>
+                <div><dt>Produto</dt><dd id="buscaProdutoValor"></dd></div>
+                <div><dt>Movimentação</dt><dd id="buscaTipoValor"></dd></div>
+                <div><dt>Quantidade</dt><dd id="buscaQuantidadeValor"></dd></div>
+                <div><dt>Responsável</dt><dd id="buscaResponsavelValor"></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div id="modoEditar" class="form-mode" hidden>
+            <p class="mode-help">
+              Informe o ID para carregar o produto que deseja editar.
+            </p>
+            <div class="fields">
+              <label class="field" for="idEditar">
+                <span>ID do produto:</span>
+                <input
+                  type="text"
+                  id="idEditar"
+                  placeholder="ID para editar"
+                  autocomplete="off"
+                />
+              </label>
+            </div>
+            <div class="action">
+              <button
+                class="secondary"
+                type="button"
+                onclick="carregarProduto()"
+              >
+                Carregar produto
+              </button>
+            </div>
+
+            <div id="camposEdicao" hidden>
+              <div class="fields">
+                <label class="field" for="produtoEditar">
+                  <span>Produto:</span>
+                  <input
+                    type="text"
+                    id="produtoEditar"
+                    placeholder="Produto"
+                    autocomplete="off"
+                  />
+                </label>
+
+                <label class="field" for="tipoMovimentacaoEditar">
+                  <span>Tipo de Movimentação:</span>
+                  <select id="tipoMovimentacaoEditar">
+                    <option value="E">Entrada</option>
+                    <option value="S">Saída</option>
+                  </select>
+                </label>
+
+                <label class="field" for="quantidadeEditar">
+                  <span>Quantidade:</span>
+                  <input
+                    type="number"
+                    id="quantidadeEditar"
+                    min="1"
+                    step="1"
+                    placeholder="Ex: 10"
+                  />
+                </label>
+
+                <label class="field" for="responsavelEditar">
+                  <span>Responsável:</span>
+                  <input
+                    type="text"
+                    id="responsavelEditar"
+                    placeholder="Nome do responsável"
+                    autocomplete="off"
+                  />
+                </label>
+              </div>
+              <div class="action">
+                <button class="primary" type="button" onclick="alterar()">
+                  Salvar alterações
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="modoDeletar" class="form-mode" hidden>
+            <p class="mode-help">Informe o ID do produto que deseja deletar.</p>
+            <div class="fields">
+              <label class="field" for="idDeletar">
+                <span>ID do produto:</span>
+                <input
+                  type="text"
+                  id="idDeletar"
+                  placeholder="ID para deletar"
+                  autocomplete="off"
+                />
+              </label>
+            </div>
+            <div class="action">
+              <button class="danger" type="button" onclick="deletar()">
+                Deletar Produto
+              </button>
+            </div>
+          </div>
+
+          <div class="stock-summary">
+            <h3>Saldo dos produtos em estoque</h3>
+            <p class="stock-message" id="stockMessage">Carregando estoque...</p>
+            <ul class="stock-list" id="listaEstoque" aria-live="polite"></ul>
+          </div>
+
+          <p class="feedback" id="resultado"></p>
+        </section>
+
+        <section class="chart-card" id="visaoEstoque" hidden>
+          <div>
+            <span>VISÃO DO ESTOQUE</span>
+            <h2>Entradas e saídas</h2>
+          </div>
+
+          <div
+            class="chart-filters"
+            role="group"
+            aria-label="Filtrar movimentações"
+          >
+            <button
+              class="chart-filter active"
+              type="button"
+              data-filter="all"
+              onclick="buscarTodos('all')"
+            >
+              Todas
+            </button>
+            <button
+              class="chart-filter"
+              type="button"
+              data-filter="E"
+              onclick="buscarTodos('E')"
+            >
+              Entradas
+            </button>
+            <button
+              class="chart-filter"
+              type="button"
+              data-filter="S"
+              onclick="buscarTodos('S')"
+            >
+              Saídas
+            </button>
+          </div>
+
+          <div class="chart-legend">
+            <span><i class="legend-dot entry"></i>Entrada</span>
+            <span><i class="legend-dot exit"></i>Saída</span>
+          </div>
+
+          <p class="chart-message" id="chartMessage">
+            Selecione um filtro para carregar as movimentações.
+          </p>
+          <ul class="chart-list" id="listaUsuarios" aria-live="polite"></ul>
+        </section>
+      </div>
+    </main>
+
+    <script src="scripts/index.js"></script>
+  </body>
+</html>
